@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Онлайн журнал оценок (HTML + JS)</title>
+<link rel="stylesheet" href="styles.css">
+<!-- Chart.js for graphs -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- PapaParse for CSV parsing -->
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<!-- SheetJS for .xlsx reading -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <h1 style="color: white;">Онлайн журнал оценок</h1>
+  <nav id="tabs" class="tabs">
+    <button class="tab active" data-tab="upload">Загрузить</button>
+    <button class="tab" data-tab="edit">Редактировать</button>
+    <button class="tab" data-tab="tableStats">Статистика (таблица)</button>
+    <button class="tab" data-tab="charts">Статистика (графики)</button>
+    <button class="tab" data-tab="help">Помощь</button>
+    <button class="tab" data-tab="about">О разработчике</button>
+  </nav>
+</header>
+
+<main>
+  <section id="upload" class="panel active">
+    <h2>Загрузка оценок</h2>
+    <p>Поддерживаемые форматы: <strong>.csv, .txt, .xlsx</strong>.</p>
+    <input id="fileInput" type="file" accept=".csv,.txt,.xlsx" />
+    <div class="controls">
+      <button id="parseFileBtn">Загрузить файл</button>
+      <button id="downloadSampleBtn">Скачать пример CSV</button>
+    </div>
+    <h3>Просмотр загруженных значений</h3>
+    <div class="table-wrap">
+      <table id="loadedTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="edit" class="panel">
+    <h2>Создание / Редактирование журнала</h2>
+    <div class="editor">
+      <div class="left">
+        <h3>Добавить / Редактировать запись</h3>
+        <label>ФИО<br/><input id="fio" placeholder="Иванов Иван Иванович"/></label>
+        <label>Класс<br/><input id="class" placeholder="9A"/></label>
+        <label>Предмет<br/><input id="subject" placeholder="Математика"/></label>
+        <label>Оценка<br/><input id="grade" placeholder="5"/></label>
+        <div class="editor-buttons">
+          <button id="addBtn">Добавить</button>
+          <button id="updateBtn" disabled>Сохранить изменения</button>
+          <button id="clearBtn">Очистить поля</button>
+        </div>
+      </div>
+      <div class="right">
+        <h3>Журнал (клик - выбрать запись)</h3>
+        <div class="table-wrap">
+          <table id="journalTable">
+            <thead><tr><th>#</th><th>ФИО</th><th>Класс</th><th>Предмет</th><th>Оценка</th><th>Действия</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="save-area">
+          <button id="exportCsvBtn">Сохранить в CSV</button>
+          <button id="exportJsonBtn">Сохранить в JSON</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tableStats" class="panel">
+    <h2>Статистика — таблично</h2>
+    <p>Выберите фильтр:</p>
+    <div class="filters">
+      <label>Класс: <select id="statClass"><option value="__all__">Все</option></select></label>
+      <label>Предмет: <select id="statSubject"><option value="__all__">Все</option></select></label>
+      <button id="computeStatsBtn">Посчитать</button>
+    </div>
+    <div id="statsResult"></div>
+  </section>
+
+  <section id="charts" class="panel">
+    <h2>Статистика — графики</h2>
+    <div id="chartsArea">
+      <canvas id="gradeDistributionChart"></canvas>
+    </div>
+    <div class="chart-controls">
+      <label>Класс: <select id="chartClass"><option value="__all__">Все</option></select></label>
+      <label>Предмет: <select id="chartSubject"><option value="__all__">Все</option></select></label>
+      <button id="drawChartBtn" style="color: black;">Построить график</button>
+    </div>
+  </section>
+
+  <section id="help" class="panel">
+    <h2>Помощь</h2>
+    <p>
+      Простой журнал оценок в рамках курсовой работы
+    </p>
+    <ul>
+      <li><strong>Загрузить</strong> — выберите файл .csv/.txt/.xlsx и нажмите "Загрузить файл". Таблица покажет распарсенные строки.</li>
+      <li><strong>Редактировать</strong> — добавляйте новые записи, редактируйте или удаляйте существующие. Сохранение: экспорт в CSV или JSON.</li>
+      <li><strong>Статистика (таблица)</strong> — смотрите среднее, медиану, количество и процент для каждой оценки по выбранным фильтрам (класс/предмет).</li>
+      <li><strong>Статистика (графики)</strong> — графическое представление распределения оценок (гистограмма) по фильтрам.</li>
+      <li><strong>О разработчике</strong> — контактная информация и фото.</li>
+    </ul>
+    <p>Формат входного CSV (пример в архиве): <code>FIO,Class,Subject,Grade</code></p>
+  </section>
+
+  <section id="about" class="panel">
+      <h2>О разработчике</h2>
+      <div class="photo">
+          <img src="photo.jpg" alt="Фото разработчика" />
+      </div>
+      <p>ФИО: <strong>Болдырев Евгений Андреевич</strong></p>
+      <p>Контакты: <strong>evgeniy3006boldyrev@gmail.com</strong></p>
+      <p>Университет / курс / группа: <strong>СибГУТИ / 3 / БC-306</strong></p>
+  </section>
+</main>
+
+<footer class="footer">
+  <small>Локальный одностраничный проект — сохраните в архив <em>report_YOUR_FIO.rar</em> по требованиям.</small>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
